@@ -1,11 +1,12 @@
 import { validate } from "./validation.js";
 import { buildPrompt } from "./prompt.js";
-import { initSttingsDIalog ,initDemo ,initModeButton , initDialogs , renderlist , showData } from "./ui.js";
+import { initSettingsDialog, initDemo, initModeButton, renderlist, showData } from "./ui.js";
+import { initDialogs } from "./dialog.js";
 import { addProjet , getProjetDemo , getProjetai , getApi , saveApi } from "./storage.js";
 import {callAi} from "./api.js";
 import { load } from "./demo.js";
 
-initSttingsDIalog({getkey:getApi , saveKey:saveApi });
+initSettingsDialog({ getkey: getApi, saveKey: saveApi });
 renderlist();
 initDemo(load,"index.html");
 initModeButton(load);
@@ -58,7 +59,7 @@ if(details){
     const list=localStorage.getItem("demoChecked")==="true"?getProjetDemo():getProjetai();
     const projet=list.find(p=>p.id===id);
     if(projet) {
-        initDialogs();
+        initDialogs(showData);
         showData(projet);
     }
     else details.textContent="page introuvable";

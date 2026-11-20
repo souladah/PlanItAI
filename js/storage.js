@@ -33,14 +33,6 @@ export function addProjet(newProjet,aiOrDemo){
     if(aiOrDemo==getProjetai) setProjetai(allProjets);
 }
 
-
-export function removeProjet(id){
-    setProjetDemo(getProjetDemo().filter((p)=>p.id!==id));
-    setProjetai(getProjetai().filter((p)=>p.id!==id));
-
-}
-
-
 export function updateprojet(projet){
     const demo=localStorage.getItem("demoChecked")==="true";
     const projets=demo?getProjetDemo():getProjetai();
