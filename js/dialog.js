@@ -8,90 +8,76 @@ export function setProjetCourant(projet) {
     projetCourant = projet;
 }
 
-let champsProjet = ["nom", "description", "duree", "nbDev", "techno", "brief", "niveau"];
-
-let champsTache = [
-    ["nom-tache", "title"],
-    ["dec-tache", "description"],
-    ["t-priority", "priority"],
-    ["importance", "importance"],
-    ["size", "size"],
-    ["estimatedTime", "estimatedTime"],
-    ["deadline", "deadline"],
-    ["status", "status"]
-];
-
-
-function lire(id) {
-    return document.getElementById(id).value.trim();
-}
-
-function ecrire(id, valeur) {
-    document.getElementById(id).value = valeur;
-}
-
-function lireListe(id, separateur) {
-    let morceaux = lire(id).split(separateur);
-    let resultat = [];
-
-    for (let i = 0; i < morceaux.length; i++) {
-        let morceau = morceaux[i].trim();
-        if (morceau !== "") {
-            resultat.push(morceau);
-        }
-    }
-    return resultat;
-}
-
-function ouvrirFenetre(idDialog) {
-    let dialog = document.getElementById(idDialog);
-
-    let erreurs = dialog.querySelectorAll(".erreur");
-    for (let i = 0; i < erreurs.length; i++) {
-        erreurs[i].remove();
-    }
-    dialog.showModal();
-}
-
-function brancherFermer(idBouton, dialog) {
-    document.getElementById(idBouton).addEventListener("click", function () {
-        dialog.close();
-    });
-}
-
 export function ouvrirDialogTache(task) {
     tacheCourant = task;
 
-    for (let i = 0; i < champsTache.length; i++) {
-        let id = champsTache[i][0];
-        let nom = champsTache[i][1];
-        ecrire(id, task[nom]);
+    document.getElementById("nom-tache").value = task.title;
+    document.getElementById("dec-tache").value = task.description;
+    document.getElementById("t-priority").value = task.priority;
+    document.getElementById("importance").value = task.importance;
+    document.getElementById("size").value = task.size;
+    document.getElementById("estimatedTime").value = task.estimatedTime;
+    document.getElementById("deadline").value = task.deadline;
+    document.getElementById("status").value = task.status;
+
+    document.getElementById("userStories").value =
+        (task.userStories || []).join("\n");
+
+    document.getElementById("acceptanceCriteria").value =
+        (task.acceptanceCriteria || []).join("\n");
+
+    document.getElementById("dependencies").value =
+        (task.dependencies || []).join(", ");
+
+    let dialog = document.getElementById("update-dialog");
+    let erreurs = dialog.querySelectorAll(".erreur");
+
+    for (let i = 0; i < erreurs.length; i++) {
+        erreurs[i].remove();
     }
 
-    ecrire("userStories", (task.userStories || []).join("\n"));
-    ecrire("acceptanceCriteria", (task.acceptanceCriteria || []).join("\n"));
-    ecrire("dependencies", (task.dependencies || []).join(", "));
-
-    ouvrirFenetre("update-dialog");
+    dialog.showModal();
 }
 
 export function ouvrirDialogProjet() {
-    for (let i = 0; i < champsProjet.length; i++) {
-        let id = champsProjet[i];
-        ecrire(id, projetCourant[id] || "");
-    }
-    ouvrirFenetre("update-projet-dialog");
-}
+    document.getElementById("nom").value = projetCourant.nom || "";
+    document.getElementById("description").value =
+        projetCourant.description || "";
+    document.getElementById("duree").value = projetCourant.duree || "";
+    document.getElementById("nbDev").value = projetCourant.nbDev || "";
+    document.getElementById("techno").value = projetCourant.techno || "";
+    document.getElementById("brief").value = projetCourant.brief || "";
+    document.getElementById("niveau").value = projetCourant.niveau || "";
 
+    let dialog = document.getElementById("update-projet-dialog");
+    let erreurs = dialog.querySelectorAll(".erreur");
+
+    for (let i = 0; i < erreurs.length; i++) {
+        erreurs[i].remove();
+    }
+
+    dialog.showModal();
+}
 
 export function initDialogs(afficher) {
     let dialogTache = document.getElementById("update-dialog");
     let dialogProjet = document.getElementById("update-projet-dialog");
 
-    brancherFermer("clos-update", dialogTache);
-    brancherFermer("btnanluer", dialogTache);
-    brancherFermer("clos-update-projet", dialogProjet);
-    brancherFermer("btnanluer-projet", dialogProjet);
+    document.getElementById("clos-update").addEventListener("click", function () {
+        dialogTache.close();
+    });
+
+    document.getElementById("btnanluer").addEventListener("click", function () {
+        dialogTache.close();
+    });
+
+    document.getElementById("clos-update-projet").addEventListener("click", function () {
+        dialogProjet.close();
+    });
+
+    document.getElementById("btnanluer-projet").addEventListener("click", function () {
+        dialogProjet.close();
+    });
 
     let formTache = document.getElementById("form-update");
 
@@ -106,18 +92,51 @@ export function initDialogs(afficher) {
             return;
         }
 
-        let donnees = {};
-        for (let i = 0; i < champsTache.length; i++) {
-            let id = champsTache[i][0];
-            let nom = champsTache[i][1];
-            donnees[nom] = lire(id);
+        let donnees = {
+            title: document.getElementById("nom-tache").value.trim(),
+            description: document.getElementById("dec-tache").value.trim(),
+            priority: document.getElementById("t-priority").value.trim(),
+            importance: document.getElementById("importance").value.trim(),
+            size: document.getElementById("size").value.trim(),
+            estimatedTime: Number(
+                document.getElementById("estimatedTime").value.trim()
+            ),
+            deadline: document.getElementById("deadline").value.trim(),
+            status: document.getElementById("status").value.trim()
+        };
+
+        let texteUserStories =
+            document.getElementById("userStories").value.trim();
+        let lignesUserStories = texteUserStories.split("\n");
+
+        if (texteUserStories === "") {
+            lignesUserStories = [];
         }
-        donnees.estimatedTime = Number(donnees.estimatedTime);
-        donnees.userStories = lireListe("userStories", "\n");
-        donnees.acceptanceCriteria = lireListe("acceptanceCriteria", "\n");
-        donnees.dependencies = lireListe("dependencies", /[\s,;]+/);
+
+        donnees.userStories = lignesUserStories;
+
+        let texteCriteres =
+            document.getElementById("acceptanceCriteria").value.trim();
+        let lignesCriteres = texteCriteres.split("\n");
+
+        if (texteCriteres === "") {
+            lignesCriteres = [];
+        }
+
+        donnees.acceptanceCriteria = lignesCriteres;
+
+        let texteDependances =
+            document.getElementById("dependencies").value.trim();
+        let listeDependances = texteDependances.split(/[\s,;]+/);
+
+        if (texteDependances === "") {
+            listeDependances = [];
+        }
+
+        donnees.dependencies = listeDependances;
 
         let erreur = modifierTache(projetCourant, tacheCourant, donnees);
+
         if (erreur !== "") {
             alert(erreur);
             return;
@@ -140,11 +159,15 @@ export function initDialogs(afficher) {
             return;
         }
 
-        let donnees = {};
-        for (let i = 0; i < champsProjet.length; i++) {
-            let id = champsProjet[i];
-            donnees[id] = lire(id);
-        }
+        let donnees = {
+            nom: document.getElementById("nom").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            duree: document.getElementById("duree").value.trim(),
+            nbDev: document.getElementById("nbDev").value.trim(),
+            techno: document.getElementById("techno").value.trim(),
+            brief: document.getElementById("brief").value.trim(),
+            niveau: document.getElementById("niveau").value.trim()
+        };
 
         modifierProjet(projetCourant, donnees);
         dialogProjet.close();
